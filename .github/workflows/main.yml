@@ -1,0 +1,21 @@
+name: Build Stick Fight Mod
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+    - name: Download Stick Fight Dependencies
+      run: |
+        powershell -Command "Invoke-WebRequest -Uri 'github.com' -OutFile 'bep.zip'"
+        powershell -Command "Expand-Archive -Path 'bep.zip' -DestinationPath 'BepInExFolder'"
+    - name: Compile DLL
+      run: |
+        csc /target:library /out:PureWeaponMenu.dll /reference:BepInExFolder\BepInEx\core\BepInEx.dll Spawner.cs
+    - name: Upload Mod File
+      uses: actions/upload-artifact@v4
+      with:
+        name: PureWeaponMenu
+        path: PureWeaponMenu.dll
